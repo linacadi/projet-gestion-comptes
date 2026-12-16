@@ -25,6 +25,7 @@ namespace ProjetGestionComptes
         // Ajoute un montant positif au compte et enregistre l'opération
         public void Deposer(CompteBancaire compte, decimal montant)
         {
+            if (compte is null) throw new ArgumentNullException(nameof(compte));
             if (montant <= 0m) throw new ArgumentException("Montant invalide.");
             compte.Solde += montant;
             Historique.Add($"DEPOT {montant} sur {compte.Numero}");
@@ -33,6 +34,7 @@ namespace ProjetGestionComptes
         // Retire un montant si le solde est suffisant et enregistre l'opération
         public void Retirer(CompteBancaire compte, decimal montant)
         {
+            if (compte is null) throw new ArgumentNullException(nameof(compte));
             if (montant <= 0m) throw new ArgumentException("Montant invalide.");
             if (montant > compte.Solde) throw new InvalidOperationException("Solde insuffisant.");
             compte.Solde -= montant;
@@ -42,6 +44,8 @@ namespace ProjetGestionComptes
         // Transfère un montant entre deux comptes et enregistre le virement
         public void Virer(CompteBancaire source, CompteBancaire destination, decimal montant)
         {
+            if (source is null) throw new ArgumentNullException(nameof(source));
+            if (destination is null) throw new ArgumentNullException(nameof(destination));
             if (source.Numero == destination.Numero) throw new InvalidOperationException("Comptes identiques.");
             Retirer(source, montant);
             Deposer(destination, montant);
