@@ -19,7 +19,7 @@ namespace ProjetGestionComptes
             do
             {
                 AfficherMenu();
-                choix = Console.ReadLine() ?? "";
+                choix = Validation.LireChoix();
 
                 try
                 {
@@ -31,21 +31,21 @@ namespace ProjetGestionComptes
 
                         case "2":
                             Console.Write("Montant du dépôt : ");
-                            decimal depot = decimal.Parse(Console.ReadLine() ?? "");
+                            decimal depot = Validation.LireMontant("Montant du dépôt : ");
                             operations.Deposer(compte1, depot);
                             Console.WriteLine("Dépôt effectué avec succès.");
                             break;
 
                         case "3":
                             Console.Write("Montant du retrait : ");
-                            decimal retrait = decimal.Parse(Console.ReadLine() ?? "");
+                            decimal retrait = Validation.LireMontant("Montant du retrait : ");
                             operations.Retirer(compte1, retrait);
                             Console.WriteLine("Retrait effectué avec succès.");
                             break;
 
                         case "4":
                             Console.Write("Montant du virement : ");
-                            decimal virement = decimal.Parse(Console.ReadLine() ?? "");
+                            decimal virement = Validation.LireMontant("Montant du virement : ");
                             operations.Virer(compte1, compte2, virement);
                             Console.WriteLine("Virement effectué avec succès.");
                             break;
@@ -56,14 +56,14 @@ namespace ProjetGestionComptes
 
                         case "6":
                             Console.Write("Taux d'intérêt en pourcentage : ");
-                            decimal taux = decimal.Parse(Console.ReadLine() ?? "") / 100m;
+                            decimal taux = Validation.LireMontant("Taux d'intérêt en pourcentage : ") / 100m;
                             decimal interets = gestion.AppliquerInterets(compte1, taux);
                             Console.WriteLine($"Intérêts ajoutés : {interets:F2} $");
                             break;
 
                         case "7":
                             Console.Write("Montant des frais : ");
-                            decimal frais = decimal.Parse(Console.ReadLine() ?? "");
+                            decimal frais = Validation.LireMontant("Montant des frais : ");
                             gestion.PreleverFrais(compte1, frais);
                             Console.WriteLine("Frais prélevés avec succès.");
                             break;
