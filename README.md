@@ -30,3 +30,78 @@ Application console en C# (.NET) permettant de gerer des comptes bancaires, d'ef
    ```bash
    dotnet run
    ```
+
+   ## Diagramme de sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Utilisateur
+    participant Program
+    participant Validation
+    participant OperationsBancaires
+    participant GestionInterets
+    participant CompteBancaire
+
+    Utilisateur->>Program: Lance l'application (Main)
+    Program->>CompteBancaire: new CompteBancaire("C001", 1000m)
+    Program->>CompteBancaire: new CompteBancaire("C002", 500m)
+    Program->>OperationsBancaires: new OperationsBancaires()
+    Program->>GestionInterets: new GestionInterets()
+
+    loop Tant que choix != "0"
+        Program->>Program: AfficherMenu()
+        Program->>Validation: LireChoix()
+        loop Saisie invalide (hors 0..7)
+            Validation-->>Utilisateur: "Choix invalide. Réessayez :"
+        end
+        Validation-->>Program: choix
+
+        alt choix == "1" (Solde)
+            Program-->>Utilisateur: Affiche compte1.Solde
+        else choix == "2" (Dépôt)
+            Program->>Validation: LireMontant()
+            loop Montant <= 0 ou non numérique
+                Validation-->>Utilisateur: "Erreur : entrez un montant positif valide."
+            end
+            Validation-->>Program: depot
+            Program->>OperationsBancaires: Deposer(compte1, depot)
+            OperationsBancaires->>CompteBancaire: Solde += depot
+            OperationsBancaires->>OperationsBancaires: Historique.Add(...)
+            Program-->>Utilisateur: "Dépôt effectué avec succès."
+        else choix == "3" (Retrait)
+            Program->>Validation: LireMontant()
+            Validation-->>Program: retrait
+            Program->>OperationsBancaires: Retirer(compte1, retrait)
+            OperationsBancaires->>CompteBancaire: Solde -= retrait
+            OperationsBancaires->>OperationsBancaires: Historique.Add(...)
+            Program-->>Utilisateur: "Retrait effectué avec succès."
+        else choix == "4" (Virement)
+            Program->>Validation: LireMontant()
+            Validation-->>Program: virement
+            Program->>OperationsBancaires: Virer(compte1, compte2, virement)
+            OperationsBancaires->>OperationsBancaires: Retirer(compte1, virement)
+            OperationsBancaires->>OperationsBancaires: Deposer(compte2, virement)
+            OperationsBancaires->>OperationsBancaires: Historique.Add(...)
+            Program-->>Utilisateur: "Virement effectué avec succès."
+        else choix == "5" (Historique)
+            Program->>OperationsBancaires: AfficherHistorique()
+            OperationsBancaires-->>Utilisateur: Affiche Historique
+        else choix == "6" (Intérêts)
+            Program->>Validation: LireMontant()
+            Validation-->>Program: tauxPourcentage
+            Program->>GestionInterets: AppliquerInterets(compte1, taux)
+            GestionInterets->>CompteBancaire: Solde += interets
+            GestionInterets-->>Program: interets
+            Program-->>Utilisateur: Affiche intérêts ajoutés
+        else choix == "7" (Frais)
+            Program->>Validation: LireMontant()
+            Validation-->>Program: frais
+            Program->>GestionInterets: PreleverFrais(compte1, frais)
+            GestionInterets->>CompteBancaire: Solde -= frais
+            Program-->>Utilisateur: "Frais prélevés avec succès."
+        else Exception (ArgumentException / InvalidOperationException)
+            Program-->>Utilisateur: "Erreur : {ex.Message}"
+        end
+    end
+```
